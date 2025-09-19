@@ -1,0 +1,9 @@
+.weather-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.weather-table-row {
+  display: flex;
+  flex-direction: row;
+}

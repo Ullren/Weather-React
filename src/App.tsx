@@ -1,33 +1,62 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
+import {TextInput} from './components/TextInput.tsx'
+import { CitiesService } from './services/cities.service.ts';
+import type { WeaherData } from './models/weather-data.ts';
+import { WeatherService } from './services/weather.service.ts';
+import { WeatherTable } from './components/WeatherTable.tsx';
 
 function App() {
-  const [count, setCount] = useState(0)
+  useEffect(()=>{
+    const fetchWeathers = async () => await fetchAllWeather()
+    fetchWeathers();
+  }, []);
+
+  const [storageList, setStorageList] = useState([] as Array<string>);
+
+  const citiesService = new CitiesService;
+  const weatherService = new WeatherService;
+
+  let allWeatherData: {city: string, cityWeather:WeaherData[]}[] = [];
+
+  async function fetchAllWeather() {
+    const cities = citiesService.getCities();
+
+    const cityWeather = await weatherService.getWeather(0,0);
+    
+    allWeatherData = [];
+    cities.map((city)=>{
+      allWeatherData.push({city, cityWeather});
+    });
+
+    await setStorageList(cities);
+    // console.log(storageList);
+    
+    // localStorage.clear()
+  }
+
+  // console.log(storageList);
+
+  async function handleStoreClick(value: string) {
+    const newCities: string[] = citiesService.addCity(value);
+
+    // -------------------------------------- Geocode pos
+    const cityWeather = await weatherService.getWeather(0,0);
+
+    allWeatherData.push({city: value, cityWeather})
+    // console.log(allWeatherData);
+    
+
+    await setStorageList(newCities);
+    // console.log(storageList);
+    
+  }
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <TextInput onStoreClick={handleStoreClick}/>
+      {/* <TextList listItems={storageList}/> */}
+      <WeatherTable weather={allWeatherData}></WeatherTable>
     </>
   )
 }
